@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lifesaver Admin Dashboard</title>
+    <style>
+      :root {
+        --primary: #003366;
+        --secondary: #0F52BA;
+        --accent: #00C9FF;
+        --emergency: #E53935;
+        --success: #00C853;
+        --warning: #FF6D00;
+        --surface: #F4F7FF;
+        --textDark: #0D1B3E;
+        --textMuted: #6B7FA3;
+      }
+      body {
+        margin: 0;
+        font-family: Arial, Helvetica, sans-serif;
+        background: var(--surface);
+        color: var(--textDark);
+      }
+      .wrap {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 24px;
+      }
+      .header {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+        border-radius: 18px;
+        padding: 20px 22px;
+      }
+      .header h1 {
+        margin: 0;
+        font-size: 22px;
+        letter-spacing: 0.4px;
+      }
+      .header p {
+        margin: 6px 0 0 0;
+        color: rgba(255,255,255,0.75);
+        font-size: 13px;
+      }
+      .card {
+        background: white;
+        border-radius: 18px;
+        padding: 18px;
+        margin-top: 16px;
+        box-shadow: 0 6px 18px rgba(0,0,0,0.05);
+      }
+      .row {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      label {
+        font-size: 12px;
+        color: var(--textMuted);
+        margin-bottom: 6px;
+        display: block;
+      }
+      input {
+        padding: 10px 12px;
+        border-radius: 12px;
+        border: 1px solid rgba(0,0,0,0.12);
+        min-width: 220px;
+      }
+      button {
+        padding: 10px 14px;
+        border-radius: 12px;
+        border: none;
+        cursor: pointer;
+        font-weight: 700;
+        letter-spacing: 0.2px;
+        background: var(--emergency);
+        color: white;
+      }
+      .muted {
+        color: var(--textMuted);
+        font-size: 13px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+      }
+      th, td {
+        text-align: left;
+        padding: 10px;
+        border-bottom: 1px solid rgba(0,0,0,0.08);
+        font-size: 13px;
+      }
+      th {
+        font-size: 12px;
+        color: var(--textMuted);
+      }
+      .badge {
+        display: inline-flex;
+        padding: 5px 10px;
+        border-radius: 999px;
+        font-weight: 800;
+        font-size: 11px;
+      }
+      .badge-active {
+        background: rgba(229,57,53,0.10);
+        color: var(--emergency);
+        border: 1px solid rgba(229,57,53,0.25);
+      }
+      .footerNote {
+        margin-top: 12px;
+        font-size: 12px;
+        color: var(--textMuted);
+      }
+      .hidden { display: none; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="header">
+        <h1>🚨 Lifesaver Admin Dashboard</h1>
+        <p>Polling active emergencies from the mobile app (every 3 seconds).</p>
+      </div>
+
+      <div id="loginCard" class="card">
+        <div class="row">
+          <div>
+            <label>Admin Email</label>
+            <input id="adminEmail" type="email" placeholder="admin@example.com" />
+          </div>
+          <div>
+            <label>Password</label>
+            <input id="adminPassword" type="password" placeholder="••••••••" />
+          </div>
+          <div style="flex:1; min-width: 120px;">
+            <label>&nbsp;</label>
+            <button onclick="adminLogin()">Login</button>
+          </div>
+        </div>
+        <div class="footerNote">
+          Tip: Admin must exist in MongoDB with role=<code>admin</code> and is_verified=true.
+        </div>
+      </div>
+
+      <div id="dashCard" class="card hidden">
+        <!-- 🚦 Traffic Light Widget -->
+        <div style="background: var(--surface); padding: 18px; border-radius: 14px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; border: 1px solid rgba(0,0,0,0.05);">
+          <div>
+            <div style="font-size: 16px; font-weight: 800; color: var(--textDark);">🚦 Live Intersection Override</div>
+            <div class="muted" style="margin-top: 4px;">Manually clear traffic grid for inbound ambulances</div>
+          </div>
+          <div style="display: flex; gap: 16px; align-items: center;">
+            <div style="background: #111; padding: 10px 14px; border-radius: 14px; display: flex; gap: 12px; box-shadow: inset 0 4px 12px rgba(0,0,0,0.8);">
+              <div id="bulb-red" style="width: 24px; height: 24px; border-radius: 50%; background: rgba(229,57,53,1); box-shadow: 0 0 18px rgba(229,57,53,0.9); transition: 0.3s ease;"></div>
+              <div id="bulb-yellow" style="width: 24px; height: 24px; border-radius: 50%; background: rgba(255,179,0,0.15); transition: 0.3s ease;"></div>
+              <div id="bulb-green" style="width: 24px; height: 24px; border-radius: 50%; background: rgba(0,200,83,0.15); transition: 0.3s ease;"></div>
+            </div>
+            <button onclick="cycleAdminTraffic()" style="background: var(--textDark); color: white; padding: 12px 18px; font-size: 12px;">CHANGE COLOR</button>
+          </div>
+        </div>
+
+        <div class="row" style="justify-content: space-between;">
+          <div>
+            <div class="muted">Active Emergencies</div>
+            <div id="countText" style="font-size:18px; font-weight:900; margin-top:6px;">
+              0
+            </div>
+          </div>
+          <div>
+            <button style="background: var(--primary);" onclick="logout()">Logout</button>
+          </div>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Trip</th>
+              <th>User</th>
+              <th>From → To</th>
+              <th>Location</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <script>
+      const API_BASE = ""; // same host
+      const tokenKey = "lifesaver_admin_token";
+
+      function getToken() {
+        return localStorage.getItem(tokenKey) || "";
+      }
+
+      function setToken(t) {
+        localStorage.setItem(tokenKey, t);
+      }
+
+      function showDashboard(show) {
+        document.getElementById("loginCard").classList.toggle("hidden", show);
+        document.getElementById("dashCard").classList.toggle("hidden", !show);
+      }
+
+      let currentSignal = 'red';
+      function cycleAdminTraffic() {
+        if (currentSignal === 'red') currentSignal = 'yellow';
+        else if (currentSignal === 'yellow') currentSignal = 'green';
+        else currentSignal = 'red';
+        
+        const r = document.getElementById('bulb-red');
+        const y = document.getElementById('bulb-yellow');
+        const g = document.getElementById('bulb-green');
+        
+        r.style.background = currentSignal === 'red' ? 'rgba(229,57,53,1)' : 'rgba(229,57,53,0.15)';
+        r.style.boxShadow = currentSignal === 'red' ? '0 0 18px rgba(229,57,53,0.9)' : 'none';
+
+        y.style.background = currentSignal === 'yellow' ? 'rgba(255,179,0,1)' : 'rgba(255,179,0,0.15)';
+        y.style.boxShadow = currentSignal === 'yellow' ? '0 0 18px rgba(255,179,0,0.9)' : 'none';
+
+        g.style.background = currentSignal === 'green' ? 'rgba(0,200,83,1)' : 'rgba(0,200,83,0.15)';
+        g.style.boxShadow = currentSignal === 'green' ? '0 0 18px rgba(0,200,83,0.9)' : 'none';
+      }
+
+      async function adminLogin() {
+        const email = document.getElementById("adminEmail").value.trim();
+        const password = document.getElementById("adminPassword").value;
+        if (!email || !password) {
+          alert("Enter admin email and password");
+          return;
+        }
+        const res = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.access_token) {
+          alert(data.error || "Login failed");
+          return;
+        }
+        setToken(data.access_token);
+        const role = data.user && data.user.role;
+        if (role !== "admin") {
+          localStorage.removeItem(tokenKey);
+          alert("This user is not an admin.");
+          return;
+        }
+        showDashboard(true);
+        await refresh();
+      }
+
+      async function refresh() {
+        const token = getToken();
+        if (!token) return;
+        const res = await fetch("/api/admin/emergencies/active", {
+          headers: { "Authorization": "Bearer " + token }
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.active_trips) {
+          if (res.status === 403 || res.status === 401) {
+            localStorage.removeItem(tokenKey);
+            showDashboard(false);
+            alert(data.error || "Unauthorized admin token");
+          } else {
+            alert(data.error || "Failed to load active trips");
+          }
+          return;
+        }
+
+        const trips = data.active_trips;
+        document.getElementById("countText").innerText = trips.length;
+        const tbody = document.getElementById("rows");
+        tbody.innerHTML = "";
+
+        for (const t of trips) {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${t.trip_id}</td>
+            <td>${t.username}<br/><span style="color:#6B7FA3; font-size:12px;">${t.vehicle_number}</span></td>
+            <td>${t.source || ""} → ${t.destination || ""}</td>
+            <td>${(t.last_location && t.last_location.lat) ? t.last_location.lat.toFixed(5) : ""}, ${(t.last_location && t.last_location.lng) ? t.last_location.lng.toFixed(5) : ""}</td>
+            <td><span class="badge badge-active">ACTIVE</span></td>
+          `;
+          tbody.appendChild(tr);
+        }
+      }
+
+      function logout() {
+        localStorage.removeItem(tokenKey);
+        showDashboard(false);
+        document.getElementById("rows").innerHTML = "";
+        document.getElementById("countText").innerText = "0";
+      }
+
+      showDashboard(!!getToken());
+      if (getToken()) refresh();
+      setInterval(refresh, 3000);
+    </script>
+  </body>
+</html>
+

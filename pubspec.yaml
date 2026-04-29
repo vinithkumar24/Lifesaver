@@ -1,0 +1,61 @@
+name: lifesaver
+description: Emergency Ambulance Response System - Smart Traffic Signal Automation
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+  flutter: ">=3.10.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_map: ^8.2.2
+  latlong2: ^0.9.0
+  geolocator: ^10.1.0
+  http: ^1.2.0
+  # UI & Fonts
+  google_fonts: ^6.1.0
+  flutter_svg: ^2.0.9
+
+  # Maps (uncomment when ready to integrate)
+  # google_maps_flutter: ^2.5.0
+  # geolocator: ^10.1.0
+  # geocoding: ^2.1.1
+
+  # State management (lightweight)
+  provider: ^6.1.1
+
+  # Storage
+  shared_preferences: ^2.2.2
+
+  # Utils
+  intl: ^0.18.1
+  url_launcher: ^6.2.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+  
+
+flutter:
+  uses-material-design: true
+
+  # App icon - replace with your actual icon asset
+  # assets:
+  #   - assets/images/
+
+  # Fonts (optional — uses system fonts by default)
+  # fonts:
+  #   - family: Poppins
+  #     fonts:
+  #       - asset: assets/fonts/Poppins-Regular.ttf
+  #       - asset: assets/fonts/Poppins-Medium.ttf
+  #         weight: 500
+  #       - asset: assets/fonts/Poppins-SemiBold.ttf
+  #         weight: 600
+  #       - asset: assets/fonts/Poppins-Bold.ttf
+  #         weight: 700
+  #       - asset: assets/fonts/Poppins-ExtraBold.ttf
+  #         weight: 800

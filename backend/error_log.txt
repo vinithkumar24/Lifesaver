@@ -1,0 +1,44 @@
+Traceback (most recent call last):
+  File "D:\Hackathon 2026\LifeSaver\life_saver - Copy\backend\venv\Lib\site-packages\pymongo\srv_resolver.py", line 72, in _resolve_uri
+    results = resolver.query('_mongodb._tcp.' + self.__fqdn, 'SRV',
+                             lifetime=self.__connect_timeout)
+  File "D:\Hackathon 2026\LifeSaver\life_saver - Copy\backend\venv\Lib\site-packages\dns\resolver.py", line 1100, in query
+    return get_default_resolver().query(qname, rdtype, rdclass, tcp, source,
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                        raise_on_no_answer, source_port,
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                        lifetime)
+                                        ^^^^^^^^^
+  File "D:\Hackathon 2026\LifeSaver\life_saver - Copy\backend\venv\Lib\site-packages\dns\resolver.py", line 900, in query
+    timeout = self._compute_timeout(start, lifetime)
+  File "D:\Hackathon 2026\LifeSaver\life_saver - Copy\backend\venv\Lib\site-packages\dns\resolver.py", line 799, in _compute_timeout
+    raise Timeout(timeout=duration)
+dns.exception.Timeout: The DNS operation timed out after 20.000352144241333 seconds
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\Hackathon 2026\LifeSaver\life_saver - Copy\backend\api\views.py", line 145, in signup
+    existing_user = _users_col().find_one({"email": email})
+                    ~~~~~~~~~~^^
+  File "D:\Hackathon 2026\LifeSaver\life_saver - Copy\backend\api\views.py", line 51, in _users_col
+    def _users_col(): return _db()[MONGO_COLLECTION_USERS]
+                             ~~~^^
+  File "D:\Hackathon 2026\LifeSaver\life_saver - Copy\backend\api\views.py", line 48, in _db
+    client = _get_mongo_client()
+  File "D:\Hackathon 2026\LifeSaver\life_saver - Copy\backend\api\views.py", line 32, in _get_mongo_client
+    return MongoClient(uri)
+  File "D:\Hackathon 2026\LifeSaver\life_saver - Copy\backend\venv\Lib\site-packages\pymongo\mongo_client.py", line 639, in __init__
+    res = uri_parser.parse_uri(
+        entity, port, validate=True, warn=True, normalize=False,
+        connect_timeout=timeout)
+  File "D:\Hackathon 2026\LifeSaver\life_saver - Copy\backend\venv\Lib\site-packages\pymongo\uri_parser.py", line 500, in parse_uri
+    nodes = dns_resolver.get_hosts()
+  File "D:\Hackathon 2026\LifeSaver\life_saver - Copy\backend\venv\Lib\site-packages\pymongo\srv_resolver.py", line 102, in get_hosts
+    _, nodes = self._get_srv_response_and_hosts(True)
+               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "D:\Hackathon 2026\LifeSaver\life_saver - Copy\backend\venv\Lib\site-packages\pymongo\srv_resolver.py", line 83, in _get_srv_response_and_hosts
+    results = self._resolve_uri(encapsulate_errors)
+  File "D:\Hackathon 2026\LifeSaver\life_saver - Copy\backend\venv\Lib\site-packages\pymongo\srv_resolver.py", line 79, in _resolve_uri
+    raise ConfigurationError(str(exc))
+pymongo.errors.ConfigurationError: The DNS operation timed out after 20.000352144241333 seconds
